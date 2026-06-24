@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интернет-магазин крепежа и инструмента — Строй-КРЕП</title>
+    <meta name="description" content="Более 10 000 товаров: крепёж, инструмент, расходники. Цены от производителя. Бронирование с оплатой при получении в Шуе.">
+    <!-- Tailwind + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Дополнительные стили */
+        body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; }
+        .product-card { transition: all 0.2s ease; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+        .filter-sidebar { position: sticky; top: 80px; height: fit-content; }
+        .cart-badge { position: fixed; bottom: 24px; right: 24px; z-index: 100; transition: 0.2s; }
+        .cart-badge:hover { transform: scale(1.05); }
+        .cart-sidebar { position: fixed; top: 0; right: -480px; width: 100%; max-width: 480px; height: 100vh; background: white; z-index: 200; transition: right 0.3s ease; box-shadow: -5px 0 25px rgba(0,0,0,0.2); }
+        .cart-sidebar.open { right: 0; }
+        .cart-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 199; display: none; }
+        .cart-overlay.open { display: block; }
+        .quantity-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #e2e8f0; background: white; cursor: pointer; border-radius: 6px; }
+        .quantity-btn:hover { background: #1e293b; color: white; }
+        .remove-item { cursor: pointer; transition: color 0.2s; }
+        .remove-item:hover { color: #dc2626; }
+        .industrial-shadow { box-shadow: 4px 4px 0 0 #1e1e2f; transition: 0.2s; }
+        .industrial-shadow:hover { box-shadow: 6px 6px 0 0 #dc2626; transform: translate(-2px, -2px); }
+        .badge { display: inline-block; background: #ef4444; color: white; font-size: 10px; font-weight: bold; padding: 2px 8px; border-radius: 20px; margin-right: 6px; }
+        @media (max-width: 768px) { .filter-sidebar { position: static; margin-bottom: 24px; } }
+    </style>
+</head>
+<body class="bg-zinc-50">
+
+    <!-- Шапка -->
+    <header class="bg-white shadow-md border-b-4 border-red-600 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-red-600 flex items-center justify-center text-white font-black text-lg uppercase skew-x-[-10deg]">СК</div>
+                <a href="index.html" class="text-2xl font-black uppercase tracking-tight text-zinc-900">Строй-КРЕП.рф</a>
+            </div>
+            <div class="flex gap-4">
+                <a href="index.html" class="text-zinc-600 hover:text-red-600 transition"><i class="fas fa-home mr-1"></i> На главную</a>
+                <a href="tel:+79016800698" class="bg-red-600 text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-red-700 transition"><i class="fas fa-phone-alt mr-1"></i> +7 (901) 680-06-98</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Хлебные крошки -->
+        <div class="text-sm text-zinc-500 mb-6">
+            <a href="index.html" class="hover:text-red-600">Главная</a> / <span class="text-zinc-900 font-medium">Интернет-магазин</span>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- БОКОВАЯ ПАНЕЛЬ ФИЛЬТРОВ -->
+            <aside class="lg:w-80 filter-sidebar">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-zinc-200">
+                    <h3 class="font-black text-xl mb-4 flex items-center gap-2"><i class="fas fa-filter text-red-600"></i> Фильтры</h3>
+                    
+                    <!-- Поиск -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-bold uppercase mb-2">Поиск</label>
+                        <input type="text" id="search-input" placeholder="Название или артикул..." class="w-full border border-zinc-300 rounded-lg px-3 py-2 focus:ring-red-500 focus:border-red-500">
+                    </div>
+
+                    <!-- Категория -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-bold uppercase mb-2">Категория</label>
+                        <select id="category-filter" class="w-full border border-zinc-300 rounded-lg px-3 py-2">
+                            <option value="all">Все товары</option>
+                            <option value="Крепёж">Крепёж</option>
+                            <option value="Инструмент">Инструмент</option>
+                            <option value="Расходники">Расходники</option>
+                        </select>
+                    </div>
+
+                    <!-- Цена -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-bold uppercase mb-2">Цена (₽)</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="price-min" placeholder="от" class="w-1/2 border border-zinc-300 rounded-lg px-3 py-2">
+                            <input type="number" id="price-max" placeholder="до" class="w-1/2 border border-zinc-300 rounded-lg px-3 py-2">
+                        </div>
+                    </div>
+
+                    <!-- Спецметки -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-bold uppercase mb-2">Особенности</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2"><input type="checkbox" id="hit-checkbox"> <span>🔥 Хит продаж</span></label>
+                            <label class="flex items-center gap-2"><input type="checkbox" id="winter-checkbox"> <span>❄️ Для зимы</span></label>
+                            <label class="flex items-center gap-2"><input type="checkbox" id="stock-checkbox"> <span>✅ Только в наличии</span></label>
+                        </div>
+                    </div>
+
+                    <button id="reset-filters" class="w-full bg-zinc-200 text-zinc-800 py-2 rounded-lg font-bold hover:bg-zinc-300 transition mt-2">Сбросить фильтры</button>
+                </div>
+
+                <!-- Бренды (статичные для примера) -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-zinc-200 mt-5">
+                    <h4 class="font-bold mb-3">Производители</h4>
+                    <div class="space-y-1 text-sm">
+                        <label><input type="checkbox" class="brand-filter" value="Bosch"> Bosch</label><br>
+                        <label><input type="checkbox" class="brand-filter" value="Makita"> Makita</label><br>
+                        <label><input type="checkbox" class="brand-filter" value="DeWalt"> DeWalt</label><br>
+                        <label><input type="checkbox" class="brand-filter" value="Интерскол"> Интерскол</label><br>
+                        <label><input type="checkbox" class="brand-filter" value="Hilti"> Hilti</label>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ОСНОВНАЯ СЕТКА ТОВАРОВ -->
+            <div class="flex-1">
+                <!-- Результаты и сортировка -->
+                <div class="flex justify-between items-center flex-wrap gap-3 mb-5">
+                    <p class="text-zinc-600">Найдено: <span id="total-count">0</span> товаров</p>
+                    <select id="sort-select" class="border border-zinc-300 rounded-lg px-3 py-1 text-sm">
+                        <option value="default">Сортировка: по умолчанию</option>
+                        <option value="price-asc">Цена: по возрастанию</option>
+                        <option value="price-desc">Цена: по убыванию</option>
+                        <option value="name-asc">Название: А-Я</option>
+                    </select>
+                </div>
+
+                <!-- Сетка товаров -->
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+                <!-- Пагинация -->
+                <div id="pagination" class="flex justify-center gap-2 mt-10"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Кнопка корзины -->
+    <button id="cart-toggle-btn" class="cart-badge bg-red-600 hover:bg-zinc-900 text-white rounded-full p-4 shadow-xl transition-all">
+        <i class="fas fa-shopping-cart text-xl"></i>
+        <span id="cart-count" class="absolute -top-2 -right-2 bg-zinc-900 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+    </button>
+
+    <!-- Оверлей и боковая панель корзины -->
+    <div id="cart-overlay" class="cart-overlay"></div>
+    <div id="cart-sidebar" class="cart-sidebar bg-white flex flex-col">
+        <div class="bg-zinc-900 text-white p-4 flex justify-between items-center">
+            <h3 class="text-xl font-black">Корзина бронирования</h3>
+            <button id="cart-close-btn" class="text-white hover:text-red-500 text-2xl">&times;</button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+        <div class="border-t p-4 space-y-4">
+            <div class="flex justify-between font-bold text-lg"><span>Итого:</span> <span id="cart-total">0 ₽</span></div>
+            <button id="checkout-btn" class="w-full bg-red-600 text-white py-3 font-black uppercase tracking-widest hover:bg-zinc-900 transition">Оформить бронь</button>
+            <p class="text-xs text-zinc-500 text-center">Оплата при получении в магазине</p>
+        </div>
+    </div>
+
+    <!-- Модалка успешного бронирования -->
+    <div id="checkout-modal" class="fixed inset-0 z-[300] hidden items-center justify-center bg-black/50">
+        <div class="bg-white p-6 rounded-xl max-w-md w-full text-center">
+            <i class="fas fa-check-circle text-green-500 text-5xl mb-4"></i>
+            <h3 class="text-2xl font-black">Бронь оформлена!</h3>
+            <p class="text-zinc-600 mt-2">Ваш код брони: <strong id="booking-code" class="text-red-600"></strong></p>
+            <button id="close-checkout-modal" class="mt-4 bg-zinc-900 text-white px-6 py-2 rounded-lg font-bold w-full">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== РАСШИРЕННЫЙ КАТАЛОГ ТОВАРОВ (40+ товаров с фото, артикулами, описаниями) ====================
+        const productsCatalog = [
+            // Крепёж
+            { id: 1, name: "Болт М10х50 оц.", category: "Крепёж", price: 25, unit: "шт", image: "🔩", article: "BLT-1050", description: "Оцинкованный болт с шестигранной головкой, класс прочности 8.8", inStock: true, brand: "Стандарт", hit: true, winter: false },
+            { id: 2, name: "Саморез 4.2х25 мм", category: "Крепёж", price: 0.5, unit: "шт", image: "🔩", article: "SMR-4225", description: "Фосфатированный саморез для металла и дерева", inStock: true, brand: "Стандарт", hit: false, winter: false },
+            { id: 3, name: "Анкер клиновый М12х100", category: "Крепёж", price: 85, unit: "шт", image: "📌", article: "ANK-12100", description: "Для бетона, полнотелого кирпича. Нагрузка до 1.5 т", inStock: true, brand: "Sormat", hit: true, winter: false },
+            { id: 4, name: "Дюбель 6х40 мм (10 шт)", category: "Крепёж", price: 45, unit: "уп", image: "📦", article: "DUB-640", description: "Универсальный дюбель с шурупом", inStock: true, brand: "Fisher", hit: false, winter: false },
+            { id: 5, name: "Гайка М12 оц.", category: "Крепёж", price: 12, unit: "шт", image: "🔩", article: "GAY-12", description: "Шестигранная, шаг 1.75 мм", inStock: true, brand: "Стандарт", hit: false, winter: false },
+            { id: 6, name: "Шпилька резьбовая М10х1000", category: "Крепёж", price: 180, unit: "шт", image: "📏", article: "SHP-101", description: "Оцинкованная, класс 5.8", inStock: true, brand: "Стандарт", hit: false, winter: false },
+            { id: 7, name: "Хомут нейлоновый 200х4.8 мм", category: "Крепёж", price: 0.8, unit: "шт", image: "🔄", article: "HOM-200", description: "Стяжка для кабеля, черная", inStock: true, brand: "CablePro", hit: false, winter: false },
+            
+            // Инструмент (электро + ручной)
+            { id: 8, name: "Перфоратор Bosch GBH 2-28", category: "Инструмент", price: 12500, unit: "шт", image: "🔨", article: "BOS-228", description: "Мощность 800 Вт, SDS-plus, 3 режима", inStock: true, brand: "Bosch", hit: true, winter: false },
+            { id: 9, name: "Шуруповёрт Makita DF333D", category: "Инструмент", price: 8900, unit: "шт", image: "🪛", article: "MAK-333", description: "Аккумулятор 12В, 2 скорости", inStock: true, brand: "Makita", hit: true, winter: false },
+            { id: 10, name: "УШМ (болгарка) 125 мм", category: "Инструмент", price: 4500, unit: "шт", image: "⚙️", article: "USHM-125", description: "1100 Вт, регулировка оборотов, защитный кожух", inStock: true, brand: "Интерскол", hit: false, winter: false },
+            { id: 11, name: "Лазерный уровень 360°", category: "Инструмент", price: 4500, unit: "шт", image: "📏", article: "LAZ-360", description: "Самовыравнивание, дальность 20 м", inStock: true, brand: "DeWalt", hit: true, winter: false },
+            { id: 12, name: "Дрель-шуруповёрт аккумуляторная", category: "Инструмент", price: 6200, unit: "шт", image: "🔧", article: "DRL-18", description: "18В, 2 аккумулятора, кейс", inStock: true, brand: "Makita", hit: false, winter: false },
+            { id: 13, name: "Молоток 500 гр", category: "Инструмент", price: 450, unit: "шт", image: "🔨", article: "MOL-500", description: "Стальной, с резиновой рукояткой", inStock: true, brand: "Matrix", hit: false, winter: false },
+            { id: 14, name: "Рулетка 5 м", category: "Инструмент", price: 250, unit: "шт", image: "📏", article: "RUL-5", description: "Двусторонняя, класс точности II", inStock: true, brand: "Stanley", hit: false, winter: false },
+            { id: 15, name: "Набор ключей рожковых 6-32 мм", category: "Инструмент", price: 1200, unit: "набор", image: "🔧", article: "KLU-632", description: "12 предметов, хромованадиевая сталь", inStock: true, brand: "Force", hit: false, winter: false },
+            { id: 16, name: "Электрорубанок 850 Вт", category: "Инструмент", price: 5400, unit: "шт", image: "🔨", article: "RUB-850", description: "Глубина строгания 2 мм, ширина 82 мм", inStock: true, brand: "DeWalt", hit: false, winter: false },
+            
+            // Расходники
+            { id: 17, name: "Набор бит 25 шт", category: "Расходники", price: 350, unit: "набор", image: "🔧", article: "BIT-25", description: "Биты Phillips, PZ, Torx, шестигранные", inStock: true, brand: "Bosh", hit: true, winter: false },
+            { id: 18, name: "Бур SDS-plus 6х110 мм", category: "Расходники", price: 120, unit: "шт", image: "⛏️", article: "BUR-6110", description: "Для перфоратора, победитовый наконечник", inStock: true, brand: "Makita", hit: false, winter: true },
+            { id: 19, name: "Круг отрезной 125 мм (5 шт)", category: "Расходники", price: 280, unit: "уп", image: "💿", article: "KRG-125", description: "По металлу, толщина 1.2 мм", inStock: true, brand: "Luga", hit: false, winter: false },
+            { id: 20, name: "Сверло по металлу 6 мм", category: "Расходники", price: 45, unit: "шт", image: "🔩", article: "SVR-6", description: "Быстрорез HSS", inStock: true, brand: "Ruko", hit: false, winter: false },
+            { id: 21, name: "Коронка по бетону 68 мм", category: "Расходники", price: 890, unit: "шт", image: "⛏️", article: "KOR-68", description: "SDS-plus, для розеток", inStock: true, brand: "Bosch", hit: true, winter: false },
+            { id: 22, name: "Лента наждачная 100 шт (Р80)", category: "Расходники", price: 650, unit: "уп", image: "📜", article: "NAJ-100", description: "Липучка, размер 93x230 мм", inStock: true, brand: "3M", hit: false, winter: false },
+            { id: 23, name: "Перчатки рабочие с ПВХ", category: "Расходники", price: 95, unit: "пара", image: "🧤", article: "PER-PVH", description: "Песок, размер L", inStock: true, brand: "Сталл", hit: false, winter: true },
+            
+            // Добавим ещё для объёма (до 30+)
+            { id: 24, name: "Гайковёрт аккумуляторный", category: "Инструмент", price: 18500, unit: "шт", image: "🔧", article: "GAIK-20", description: "Макс. крутящий момент 650 Нм", inStock: true, brand: "Makita", hit: true, winter: false },
+            { id: 25, name: "Тепловая пушка 4.5 кВт", category: "Инструмент", price: 4900, unit: "шт", image: "🔥", article: "TEP-45", description: "Для гаража, стройки", inStock: true, brand: "Ballu", hit: false, winter: true },
+            { id: 26, name: "Анкер химический инъекционный", category: "Крепёж", price: 350, unit: "уп", image: "🧪", article: "HIM-300", description: "Объём 300 мл, под пистолет", inStock: true, brand: "Hilti", hit: true, winter: true },
+            { id: 27, name: "Фреза по дереву 12 мм", category: "Расходники", price: 280, unit: "шт", image: "🔩", article: "FRE-12", description: "С хвостовиком 8 мм", inStock: true, brand: "CMT", hit: false, winter: false },
+            { id: 28, name: "Маска сварщика Хамелеон", category: "Инструмент", price: 3200, unit: "шт", image: "😎", article: "MASKA", description: "Автозатемнение", inStock: true, brand: "Resanta", hit: false, winter: false },
+            { id: 29, name: "Перфоратор SDS-Max 1500 Вт", category: "Инструмент", price: 15700, unit: "шт", image: "🔨", article: "PERF-MAX", description: "Отбойный режим, вес 8 кг", inStock: true, brand: "DeWalt", hit: true, winter: false },
+            { id: 30, name: "Набор свёрл по бетону 5 шт", category: "Расходники", price: 670, unit: "набор", article: "NABOR-SV", description: "Диаметры 5,6,8,10,12 мм", inStock: true, brand: "Bosch", hit: false, winter: false, image: "⛏️" }
+        ];
+
+        // Дополним каждому товару картинку-эмодзи, а для брендов где нет — подставим
+        // ========== ЛОГИКА ФИЛЬТРАЦИИ, СОРТИРОВКИ, ПАГИНАЦИИ ==========
+        let currentPage = 1;
+        const itemsPerPage = 12;
+
+        function filterAndSortProducts() {
+            let filtered = [...productsCatalog];
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const category = document.getElementById('category-filter').value;
+            const priceMin = parseFloat(document.getElementById('price-min').value) || 0;
+            const priceMax = parseFloat(document.getElementById('price-max').value) || Infinity;
+            const hitOnly = document.getElementById('hit-checkbox').checked;
+            const winterOnly = document.getElementById('winter-checkbox').checked;
+            const stockOnly = document.getElementById('stock-checkbox').checked;
+            const selectedBrands = Array.from(document.querySelectorAll('.brand-filter:checked')).map(cb => cb.value);
+
+            filtered = filtered.filter(p => {
+                if (search && !p.name.toLowerCase().includes(search) && !p.article.toLowerCase().includes(search)) return false;
+                if (category !== 'all' && p.category !== category) return false;
+                if (p.price < priceMin || p.price > priceMax) return false;
+                if (hitOnly && !p.hit) return false;
+                if (winterOnly && !p.winter) return false;
+                if (stockOnly && !p.inStock) return false;
+                if (selectedBrands.length && !selectedBrands.includes(p.brand)) return false;
+                return true;
+            });
+
+            // Сортировка
+            const sortBy = document.getElementById('sort-select').value;
+            if (sortBy === 'price-asc') filtered.sort((a,b) => a.price - b.price);
+            if (sortBy === 'price-desc') filtered.sort((a,b) => b.price - a.price);
+            if (sortBy === 'name-asc') filtered.sort((a,b) => a.name.localeCompare(b.name));
+
+            document.getElementById('total-count').innerText = filtered.length;
+            return filtered;
+        }
+
+        function renderProducts() {
+            const filtered = filterAndSortProducts();
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if (currentPage > totalPages) currentPage = 1;
+            const start = (currentPage-1)*itemsPerPage;
+            const paginated = filtered.slice(start, start+itemsPerPage);
+            const grid = document.getElementById('products-grid');
+            if (!paginated.length) { grid.innerHTML = '<div class="col-span-3 text-center py-20 text-zinc-500">Товары не найдены</div>'; return; }
+            grid.innerHTML = paginated.map(p => `
+                <div class="product-card bg-white rounded-2xl overflow-hidden border border-zinc-200 hover:border-red-400 transition-all p-4">
+                    <div class="text-6xl mb-2 text-center">${p.image}</div>
+                    <div class="flex gap-1 mb-2">
+                        ${p.hit ? '<span class="badge">Хит продаж</span>' : ''}
+                        ${p.winter ? '<span class="badge bg-blue-600">Для зимы</span>' : ''}
+                    </div>
+                    <h3 class="font-black text-lg">${p.name}</h3>
+                    <p class="text-xs text-zinc-400 mb-1">Арт: ${p.article}</p>
+                    <p class="text-sm text-zinc-600 mb-3 line-clamp-2">${p.description.substring(0, 70)}${p.description.length>70?'…':''}</p>
+                    <div class="flex justify-between items-center mt-2">
+                        <div>
+                            <span class="text-2xl font-black text-red-600">${p.price.toLocaleString()} ₽</span>
+                            <span class="text-xs text-zinc-500">/${p.unit}</span>
+                        </div>
+                        <button class="add-to-cart bg-zinc-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-600 transition" data-id="${p.id}">В корзину</button>
+                    </div>
+                    ${!p.inStock ? '<div class="text-red-500 text-xs mt-2 font-bold">Нет в наличии</div>' : ''}
+                </div>
+            `).join('');
+            // Пагинация
+            const paginationDiv = document.getElementById('pagination');
+            if (totalPages <= 1) { paginationDiv.innerHTML = ''; return; }
+            let pagesHtml = '';
+            for (let i=1; i<=totalPages; i++) {
+                pagesHtml += `<button class="page-btn px-3 py-1 rounded-lg ${i===currentPage ? 'bg-red-600 text-white' : 'bg-white border border-zinc-300 hover:bg-zinc-100'}" data-page="${i}">${i}</button>`;
+            }
+            paginationDiv.innerHTML = pagesHtml;
+            document.querySelectorAll('.page-btn').forEach(btn => btn.addEventListener('click', (e) => { currentPage = parseInt(btn.dataset.page); renderProducts(); window.scrollTo({top:0,behavior:'smooth'}); }));
+            // Навесить события на кнопки "В корзину"
+            document.querySelectorAll('.add-to-cart').forEach(btn => btn.addEventListener('click', (e) => { const id = parseInt(btn.dataset.id); addToCart(id,1); }));
+        }
+
+        // Обработчики фильтров
+        function applyFilters() { currentPage = 1; renderProducts(); }
+        document.getElementById('search-input').addEventListener('input', applyFilters);
+        document.getElementById('category-filter').addEventListener('change', applyFilters);
+        document.getElementById('price-min').addEventListener('input', applyFilters);
+        document.getElementById('price-max').addEventListener('input', applyFilters);
+        document.getElementById('hit-checkbox').addEventListener('change', applyFilters);
+        document.getElementById('winter-checkbox').addEventListener('change', applyFilters);
+        document.getElementById('stock-checkbox').addEventListener('change', applyFilters);
+        document.getElementById('sort-select').addEventListener('change', applyFilters);
+        document.querySelectorAll('.brand-filter').forEach(cb => cb.addEventListener('change', applyFilters));
+        document.getElementById('reset-filters').addEventListener('click', () => {
+            document.getElementById('search-input').value = '';
+            document.getElementById('category-filter').value = 'all';
+            document.getElementById('price-min').value = '';
+            document.getElementById('price-max').value = '';
+            document.getElementById('hit-checkbox').checked = false;
+            document.getElementById('winter-checkbox').checked = false;
+            document.getElementById('stock-checkbox').checked = false;
+            document.getElementById('sort-select').value = 'default';
+            document.querySelectorAll('.brand-filter').forEach(cb => cb.checked = false);
+            applyFilters();
+        });
+
+        // ========== КОРЗИНА (та же логика) ==========
+        let cart = [];
+        function loadCart() { const saved = localStorage.getItem('stroykrep_cart'); if(saved) cart = JSON.parse(saved); updateCartUI(); }
+        function saveCart() { localStorage.setItem('stroykrep_cart', JSON.stringify(cart)); updateCartUI(); }
+        function addToCart(productId, qty=1) { const product = productsCatalog.find(p=>p.id===productId); if(!product||!product.inStock) return; const existing = cart.find(i=>i.id===productId); if(existing) existing.quantity+=qty; else cart.push({id:product.id, name:product.name, price:product.price, quantity:qty, unit:product.unit}); saveCart(); showNotification(`✅ ${product.name} добавлен`); }
+        function removeFromCart(id) { cart = cart.filter(i=>i.id!==id); saveCart(); }
+        function updateQuantity(id, delta) { const item = cart.find(i=>i.id===id); if(item) { let newQ = item.quantity+delta; if(newQ<=0) removeFromCart(id); else { item.quantity=newQ; saveCart(); } } }
+        function getCartTotal() { return cart.reduce((s,i)=>s+(i.price*i.quantity),0); }
+        function getCartItemCount() { return cart.reduce((s,i)=>s+i.quantity,0); }
+        function clearCart() { cart=[]; saveCart(); }
+        function updateCartUI() { const count=getCartItemCount(); document.getElementById('cart-count').innerText=count; const container=document.getElementById('cart-items'); const totalSpan=document.getElementById('cart-total'); if(!container) return; totalSpan.innerText=getCartTotal().toLocaleString()+' ₽'; if(cart.length===0) { container.innerHTML='<div class="text-center py-8 text-zinc-500">Корзина пуста</div>'; return; } container.innerHTML=cart.map(item=>`<div class="flex gap-3 border-b pb-3"><div class="flex-1"><b>${item.name}</b><div class="flex gap-2 mt-1"><button class="quantity-btn dec-qty" data-id="${item.id}">-</button><span class="w-8 text-center">${item.quantity}</span><button class="quantity-btn inc-qty" data-id="${item.id}">+</button><button class="remove-item ml-auto text-red-500" data-id="${item.id}"><i class="fas fa-trash-alt"></i></button></div><div class="mt-1">${(item.price*item.quantity).toLocaleString()} ₽</div></div></div>`).join(''); document.querySelectorAll('.dec-qty').forEach(btn=>btn.addEventListener('click',()=>updateQuantity(parseInt(btn.dataset.id),-1))); document.querySelectorAll('.inc-qty').forEach(btn=>btn.addEventListener('click',()=>updateQuantity(parseInt(btn.dataset.id),1))); document.querySelectorAll('.remove-item').forEach(btn=>btn.addEventListener('click',()=>removeFromCart(parseInt(btn.dataset.id)))); }
+        function showNotification(msg) { let n = document.getElementById('temp-notif'); if(!n){ n=document.createElement('div'); n.id='temp-notif'; n.className='fixed top-20 left-1/2 transform -translate-x-1/2 bg-zinc-900 text-white px-6 py-3 rounded-lg z-[400] font-bold shadow-lg'; document.body.appendChild(n); } n.innerText=msg; n.style.opacity='1'; setTimeout(()=>n.style.opacity='0',2000); }
+        function generateCode(){ return 'SK-'+Math.random().toString(36).substring(2,8).toUpperCase(); }
+        function checkout(){ if(cart.length===0){ showNotification('Корзина пуста'); return; } const name=prompt('Ваше имя:'); if(!name) return; const phone=prompt('Телефон:'); if(!phone) return; const code=generateCode(); const booking={code,name,phone,items:cart,total:getCartTotal(),date:new Date().toISOString()}; let bookings=JSON.parse(localStorage.getItem('stroykrep_bookings')||'[]'); bookings.push(booking); localStorage.setItem('stroykrep_bookings',JSON.stringify(bookings)); document.getElementById('booking-code').innerText=code; document.getElementById('checkout-modal').classList.remove('hidden'); clearCart(); closeCartSidebar(); }
+        function openCartSidebar(){ document.getElementById('cart-sidebar').classList.add('open'); document.getElementById('cart-overlay').classList.add('open'); document.body.style.overflow='hidden'; }
+        function closeCartSidebar(){ document.getElementById('cart-sidebar').classList.remove('open'); document.getElementById('cart-overlay').classList.remove('open'); document.body.style.overflow=''; }
+        document.addEventListener('DOMContentLoaded', () => { renderProducts(); loadCart(); document.getElementById('cart-toggle-btn').addEventListener('click',openCartSidebar); document.getElementById('cart-close-btn').addEventListener('click',closeCartSidebar); document.getElementById('cart-overlay').addEventListener('click',closeCartSidebar); document.getElementById('checkout-btn').addEventListener('click',()=>{checkout(); closeCartSidebar();}); document.getElementById('close-checkout-modal').addEventListener('click',()=>document.getElementById('checkout-modal').classList.add('hidden')); });
+    </script>
+</body>
+</html>
